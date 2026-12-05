@@ -159,4 +159,31 @@ int main() {
 
     monitor.registerMessage("EngineStatus", 100);
     monitor.registerMessage("VehicleSpeed", 200);
-    monitor
+    monitor.registerMessage("BrakeStatus", 150);
+
+    cout << "\n--- Initial Message Reception ---\n";
+
+    monitor.receiveMessage("EngineStatus", 0);
+    monitor.receiveMessage("VehicleSpeed", 0);
+    monitor.receiveMessage("BrakeStatus", 0);
+
+    monitor.checkTimeouts(120);
+
+    // BrakeStatus reaches its timeout at 150 ms.
+    monitor.checkTimeouts(160);
+
+    // EngineStatus has already timed out; this checks
+    // that repeated timeout notifications are suppressed.
+    monitor.checkTimeouts(180);
+
+    // EngineStatus arrives again and recovers.
+    monitor.receiveMessage("EngineStatus", 190);
+
+    // VehicleSpeed reaches its timeout at 200 ms.
+    monitor.checkTimeouts(200);
+
+    monitor.displayStatus();
+
+    return 0;
+}
+    
